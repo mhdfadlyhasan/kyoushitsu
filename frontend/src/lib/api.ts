@@ -12,6 +12,26 @@ export type User = {
   created_at: string
 }
 
+export type Class = {
+  id: number
+  name: string
+  teacher_id: number
+  join_code: string
+  created_at: string
+}
+
+export type ClassMember = {
+  user_id: number
+  name: string
+  email: string
+  joined_at: string
+}
+
+export type ClassDetail = {
+  class: Class
+  members?: ClassMember[]
+}
+
 export function token(): string | null {
   return localStorage.getItem(TOKEN_KEY)
 }

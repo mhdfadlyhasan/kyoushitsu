@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../lib/auth'
 import { roleLabels, Roles } from '../lib/roles'
+import ClassesPage from '../pages/ClassesPage'
 import UsersPage from '../pages/UsersPage'
 import './AppShell.css'
 
@@ -13,6 +14,7 @@ export default function AppShell() {
   if (user === null) return null
 
   const canManageUsers = user.role === Roles.superAdmin || user.role === Roles.admin
+  const canUseClasses = user.role === Roles.teacher || user.role === Roles.student
 
   return (
     <div className="shell">
@@ -50,6 +52,8 @@ export default function AppShell() {
       <main className="shell__main">
         {canManageUsers && view === 'users' ? (
           <UsersPage />
+        ) : canUseClasses ? (
+          <ClassesPage />
         ) : (
           <>
             <h1>Dashboard</h1>

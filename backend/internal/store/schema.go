@@ -16,6 +16,30 @@ CREATE TABLE IF NOT EXISTS users (
 	`
 CREATE UNIQUE INDEX IF NOT EXISTS users_email_normalized ON users (lower(email));
 `,
+	`
+CREATE TABLE IF NOT EXISTS classes (
+	id         BIGSERIAL PRIMARY KEY,
+	name       TEXT        NOT NULL,
+	teacher_id BIGINT      NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+	join_code  TEXT        NOT NULL UNIQUE,
+	created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+`,
+	`
+CREATE TABLE IF NOT EXISTS class_members (
+	id        BIGSERIAL PRIMARY KEY,
+	class_id  BIGINT      NOT NULL REFERENCES classes (id) ON DELETE CASCADE,
+	user_id   BIGINT      NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+	joined_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+	UNIQUE (class_id, user_id)
+);
+`,
+	`
+CREATE INDEX IF NOT EXISTS classes_teacher_id_idx ON classes (teacher_id);
+`,
+	`
+CREATE INDEX IF NOT EXISTS class_members_user_id_idx ON class_members (user_id);
+`,
 }
 
 // Migrate applies the database schema. It is safe to call on every boot.

@@ -64,21 +64,21 @@ Verify: role-gate requests as each role; build/vet/lint.
 **Depends:** 1.
 
 Tasks:
-- [ ] `classes` and `class_members` tables + migration.
-- [ ] Store methods for create/list/get/join/members.
-- [ ] Unique join code generation with retry.
-- [ ] Handlers: `POST/GET /api/classes`, `POST /api/classes/join`, `GET /api/classes/:id`.
-- [ ] Frontend teacher dashboard: create/list classes.
-- [ ] Frontend student dashboard: join by code, open classes.
-- [ ] Class detail shows join code and members (teacher only for members).
+- [x] `classes` and `class_members` tables + migration.
+- [x] Store methods for create/list/get/join/members.
+- [x] Unique join code generation with retry.
+- [x] Handlers: `POST/GET /api/classes`, `POST /api/classes/join`, `GET /api/classes/:id`.
+- [x] Frontend teacher dashboard: create/list classes.
+- [x] Frontend student dashboard: join by code, open classes.
+- [x] Class detail shows join code and members (teacher only for members).
 
 Acceptance:
-- [ ] Teacher creates a class and gets a unique join code.
-- [ ] Student joins by code and the class appears in their list.
-- [ ] Invalid code → 4xx.
-- [ ] Student cannot create a class; teacher/student lists are role-scoped.
-- [ ] Re-joining does not create duplicate membership.
-- [ ] Non-member cannot read class details or members.
+- [x] Teacher creates a class and gets a unique join code.
+- [x] Student joins by code and the class appears in their list.
+- [x] Invalid code → 4xx.
+- [x] Student cannot create a class; teacher/student lists are role-scoped.
+- [x] Re-joining does not create duplicate membership.
+- [x] Non-member cannot read class details or members.
 
 Verify: create/join with two accounts; build/vet/lint.
 

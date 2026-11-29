@@ -39,6 +39,13 @@ func New(st *store.Store, jwtSecret string) http.Handler {
 			r.Use(auth.Authenticate(jwtSecret))
 			r.Get("/me", h.me)
 
+			r.Route("/classes", func(r chi.Router) {
+				r.With(auth.RequireRole(auth.RoleTeacher)).Post("/", h.createClass)
+				r.With(auth.RequireRole(auth.RoleTeacher, auth.RoleStudent)).Get("/", h.listClasses)
+				r.With(auth.RequireRole(auth.RoleStudent)).Post("/join", h.joinClass)
+				r.Get("/{id}", h.getClass)
+			})
+
 			r.Route("/admin", func(r chi.Router) {
 				r.Use(auth.RequireRole(auth.RoleSuperAdmin, auth.RoleAdmin))
 				r.Get("/users", h.listUsers)
