@@ -162,6 +162,7 @@ Notes:
 
 ### Sessions
 - `POST /api/classes/:id/sessions` (teacher) → create (status `scheduled`)
+- `GET  /api/classes/:id/sessions` → list sessions for a class (owner or member)
 - `POST /api/sessions/:id/start` (teacher) → `scheduled` → `live`
 - `POST /api/sessions/:id/end` (teacher) → `live` → `ended`
 - `GET  /api/sessions/:id` → session + status

@@ -88,18 +88,18 @@ Verify: create/join with two accounts; build/vet/lint.
 **Depends:** 3.
 
 Tasks:
-- [ ] `sessions` table + migration (`status`, `created_at`, `started_at`, `ended_at`).
-- [ ] Handlers: create (`scheduled`), `POST /start` (`scheduled` → `live`),
+- [x] `sessions` table + migration (`status`, `created_at`, `started_at`, `ended_at`).
+- [x] Handlers: create (`scheduled`), `POST /start` (`scheduled` → `live`),
       `POST /end` (`live` → `ended`), `GET /api/sessions/:id`.
-- [ ] Verify class ownership on every transition.
-- [ ] Frontend class session controls and status display.
+- [x] Verify class ownership on every transition.
+- [x] Frontend class session controls and status display.
 
 Acceptance:
-- [ ] Create → `scheduled`; start → `live`; end → `ended`.
-- [ ] Invalid transitions rejected (e.g. start an ended session).
-- [ ] Non-owner teacher → 403; student cannot start/end.
-- [ ] `GET` returns status and timestamps.
-- [ ] Students only see sessions for classes they joined.
+- [x] Create → `scheduled`; start → `live`; end → `ended`.
+- [x] Invalid transitions rejected (e.g. start an ended session).
+- [x] Non-owner teacher → 403; student cannot start/end.
+- [x] `GET` returns status and timestamps.
+- [x] Students only see sessions for classes they joined.
 
 Verify: transition tests by role; build/vet/lint.
 

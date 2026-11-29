@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { apiRequest } from '../lib/api'
-import type { Class, ClassDetail } from '../lib/api'
+import type { Class, ClassDetail, Session, SessionStatus } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { Roles } from '../lib/roles'
 import './ClassesPage.css'
 
+const sessionLabels: Record<SessionStatus, string> = {
+  scheduled: 'Scheduled',
+  live: 'Live',
+  ended: 'Ended',
+}
+
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Something went wrong'
+}
+
+function formatSessionTime(value: string): string {
+  return new Date(value).toLocaleString()
 }
 
 export default function ClassesPage() {
@@ -24,6 +34,10 @@ export default function ClassesPage() {
 
   const [selected, setSelected] = useState<ClassDetail | null>(null)
   const [openingId, setOpeningId] = useState<number | null>(null)
+
+  const [sessions, setSessions] = useState<Session[]>([])
+  const [creatingSession, setCreatingSession] = useState(false)
+  const [sessionActionId, setSessionActionId] = useState<number | null>(null)
 
   const isTeacher = user?.role === Roles.teacher
 
@@ -90,10 +104,42 @@ export default function ClassesPage() {
     try {
       const detail = await apiRequest<ClassDetail>(`/api/classes/${target.id}`)
       setSelected(detail)
+      setSessions(await apiRequest<Session[]>(`/api/classes/${target.id}/sessions`))
     } catch (err) {
       setError(errorMessage(err))
     } finally {
       setOpeningId(null)
+    }
+  }
+
+  const createSession = async () => {
+    if (selected === null) return
+    setCreatingSession(true)
+    setError(null)
+    try {
+      const created = await apiRequest<Session>(`/api/classes/${selected.class.id}/sessions`, {
+        method: 'POST',
+      })
+      setSessions((prev) => [...prev, created])
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setCreatingSession(false)
+    }
+  }
+
+  const runSessionAction = async (session: Session, action: 'start' | 'end') => {
+    setSessionActionId(session.id)
+    setError(null)
+    try {
+      const updated = await apiRequest<Session>(`/api/sessions/${session.id}/${action}`, {
+        method: 'POST',
+      })
+      setSessions((prev) => prev.map((item) => (item.id === updated.id ? updated : item)))
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setSessionActionId(null)
     }
   }
 
@@ -130,6 +176,58 @@ export default function ClassesPage() {
             )}
           </div>
         )}
+
+        <div className="classes__sessions">
+          <h2>Sessions</h2>
+          {isTeacher && (
+            <button
+              type="button"
+              className="classes__primary"
+              disabled={creatingSession}
+              onClick={() => void createSession()}
+            >
+              {creatingSession ? 'Creating…' : 'New session'}
+            </button>
+          )}
+          {sessions.length === 0 ? (
+            <p className="classes__muted">
+              {isTeacher ? 'No sessions yet. Create one to start teaching.' : 'No sessions yet.'}
+            </p>
+          ) : (
+            <ul className="classes__session-list">
+              {sessions.map((session) => (
+                <li key={session.id} className="classes__session">
+                  <span className={`classes__status classes__status--${session.status}`}>
+                    {sessionLabels[session.status]}
+                  </span>
+                  <span className="classes__session-time">
+                    {formatSessionTime(session.created_at)}
+                  </span>
+                  {isTeacher && session.status === 'scheduled' && (
+                    <button
+                      type="button"
+                      className="classes__primary"
+                      disabled={sessionActionId === session.id}
+                      onClick={() => void runSessionAction(session, 'start')}
+                    >
+                      {sessionActionId === session.id ? 'Starting…' : 'Start'}
+                    </button>
+                  )}
+                  {isTeacher && session.status === 'live' && (
+                    <button
+                      type="button"
+                      className="classes__ghost"
+                      disabled={sessionActionId === session.id}
+                      onClick={() => void runSessionAction(session, 'end')}
+                    >
+                      {sessionActionId === session.id ? 'Ending…' : 'End'}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
     )
   }

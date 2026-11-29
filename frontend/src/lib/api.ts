@@ -32,6 +32,17 @@ export type ClassDetail = {
   members?: ClassMember[]
 }
 
+export type SessionStatus = 'scheduled' | 'live' | 'ended'
+
+export type Session = {
+  id: number
+  class_id: number
+  status: SessionStatus
+  created_at: string
+  started_at: string | null
+  ended_at: string | null
+}
+
 export function token(): string | null {
   return localStorage.getItem(TOKEN_KEY)
 }

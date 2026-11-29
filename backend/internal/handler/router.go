@@ -44,6 +44,16 @@ func New(st *store.Store, jwtSecret string) http.Handler {
 				r.With(auth.RequireRole(auth.RoleTeacher, auth.RoleStudent)).Get("/", h.listClasses)
 				r.With(auth.RequireRole(auth.RoleStudent)).Post("/join", h.joinClass)
 				r.Get("/{id}", h.getClass)
+				r.Route("/{id}/sessions", func(r chi.Router) {
+					r.With(auth.RequireRole(auth.RoleTeacher)).Post("/", h.createSession)
+					r.With(auth.RequireRole(auth.RoleTeacher, auth.RoleStudent)).Get("/", h.listSessions)
+				})
+			})
+
+			r.Route("/sessions", func(r chi.Router) {
+				r.Get("/{id}", h.getSession)
+				r.With(auth.RequireRole(auth.RoleTeacher)).Post("/{id}/start", h.startSession)
+				r.With(auth.RequireRole(auth.RoleTeacher)).Post("/{id}/end", h.endSession)
 			})
 
 			r.Route("/admin", func(r chi.Router) {
