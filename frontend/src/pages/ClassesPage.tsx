@@ -4,6 +4,7 @@ import { apiRequest } from '../lib/api'
 import type { Class, ClassDetail, Session, SessionStatus } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { Roles } from '../lib/roles'
+import SessionPage from './SessionPage'
 import './ClassesPage.css'
 
 const sessionLabels: Record<SessionStatus, string> = {
@@ -38,6 +39,7 @@ export default function ClassesPage() {
   const [sessions, setSessions] = useState<Session[]>([])
   const [creatingSession, setCreatingSession] = useState(false)
   const [sessionActionId, setSessionActionId] = useState<number | null>(null)
+  const [activeSession, setActiveSession] = useState<Session | null>(null)
 
   const isTeacher = user?.role === Roles.teacher
 
@@ -147,6 +149,16 @@ export default function ClassesPage() {
     const current = selected.class
     const members = selected.members
 
+    if (activeSession !== null) {
+      return (
+        <SessionPage
+          session={activeSession}
+          className={current.name}
+          onBack={() => setActiveSession(null)}
+        />
+      )
+    }
+
     return (
       <section className="classes">
         <div className="classes__head">
@@ -223,6 +235,13 @@ export default function ClassesPage() {
                       {sessionActionId === session.id ? 'Ending…' : 'End'}
                     </button>
                   )}
+                  <button
+                    type="button"
+                    className="classes__primary"
+                    onClick={() => setActiveSession(session)}
+                  >
+                    {session.status === 'live' ? 'Open' : 'View'}
+                  </button>
                 </li>
               ))}
             </ul>

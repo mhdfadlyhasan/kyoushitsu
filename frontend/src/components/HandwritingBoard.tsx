@@ -1,5 +1,3 @@
-// PoC: handwriting-style ink rendered client-side with perfect-freehand.
-// Kept snapshot-based (no realtime) to match the v1 design.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { getStroke } from 'perfect-freehand'
@@ -17,6 +15,14 @@ type Stroke = {
 
 type Tool = 'pen' | 'eraser'
 
+type HandwritingBoardProps = {
+  title?: string
+  description?: string
+  showSubmit?: boolean
+  submitLabel?: string
+  onSubmit?: (image: string) => void
+}
+
 const getOutlinePath = (points: number[][]): Path2D => {
   const path = new Path2D()
   if (points.length === 0) return path
@@ -30,7 +36,13 @@ const getOutlinePath = (points: number[][]): Path2D => {
   return path
 }
 
-export default function HandwritingBoard() {
+export default function HandwritingBoard({
+  title = 'Board',
+  description,
+  showSubmit = false,
+  submitLabel = 'Submit',
+  onSubmit,
+}: HandwritingBoardProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const strokesRef = useRef<Stroke[]>([])
   const currentStrokeRef = useRef<Stroke | null>(null)
@@ -39,7 +51,6 @@ export default function HandwritingBoard() {
   const [color, setColor] = useState('#111827')
   const [size, setSize] = useState(8)
   const [hasContent, setHasContent] = useState(false)
-  const [snapshot, setSnapshot] = useState<string | null>(null)
 
   const render = useCallback(() => {
     const canvas = canvasRef.current
@@ -120,7 +131,6 @@ export default function HandwritingBoard() {
       simulatePressure: event.pointerType !== 'pen',
     }
     setHasContent(true)
-    setSnapshot(null)
     render()
   }
 
@@ -158,7 +168,6 @@ export default function HandwritingBoard() {
   const handleUndo = () => {
     strokesRef.current = strokesRef.current.slice(0, -1)
     setHasContent(strokesRef.current.length > 0)
-    setSnapshot(null)
     render()
   }
 
@@ -166,11 +175,11 @@ export default function HandwritingBoard() {
     strokesRef.current = []
     currentStrokeRef.current = null
     setHasContent(false)
-    setSnapshot(null)
     render()
   }
 
   const handleSubmit = () => {
+    if (!onSubmit) return
     const canvas = canvasRef.current
     if (!canvas) return
 
@@ -184,27 +193,20 @@ export default function HandwritingBoard() {
     ctx.fillRect(0, 0, output.width, output.height)
     ctx.drawImage(canvas, 0, 0)
 
-    const image = output.toDataURL('image/png')
-    setSnapshot(image)
-    console.info('[PoC] snapshot ready for backend:', image.length, 'bytes')
+    onSubmit(output.toDataURL('image/png'))
   }
 
   return (
-    <section className="poc-board">
-      <header className="poc-board__header">
+    <section className="board">
+      <header className="board__header">
         <div>
-          <h1>
-            Handwriting board <span className="poc-board__badge">PoC</span>
-          </h1>
-          <p>
-            Pressure-aware ink via <code>perfect-freehand</code>. Everything is
-            local; only the PNG snapshot is sent.
-          </p>
+          <h2>{title}</h2>
+          {description && <p>{description}</p>}
         </div>
-        <div className="poc-board__actions">
+        <div className="board__actions">
           <button
             type="button"
-            className="poc-board__button"
+            className="board__button"
             aria-pressed={tool === 'pen'}
             onClick={() => setTool('pen')}
           >
@@ -212,13 +214,13 @@ export default function HandwritingBoard() {
           </button>
           <button
             type="button"
-            className="poc-board__button"
+            className="board__button"
             aria-pressed={tool === 'eraser'}
             onClick={() => setTool('eraser')}
           >
             Eraser
           </button>
-          <label className="poc-board__color">
+          <label className="board__color">
             <span>Color</span>
             <input
               type="color"
@@ -226,7 +228,7 @@ export default function HandwritingBoard() {
               onChange={(event) => setColor(event.target.value)}
             />
           </label>
-          <label className="poc-board__size">
+          <label className="board__size">
             <span>Size</span>
             <input
               type="range"
@@ -238,7 +240,7 @@ export default function HandwritingBoard() {
           </label>
           <button
             type="button"
-            className="poc-board__button"
+            className="board__button"
             onClick={handleUndo}
             disabled={!hasContent}
           >
@@ -246,40 +248,35 @@ export default function HandwritingBoard() {
           </button>
           <button
             type="button"
-            className="poc-board__button"
+            className="board__button"
             onClick={handleClear}
             disabled={!hasContent}
           >
             Clear
           </button>
-          <button
-            type="button"
-            className="poc-board__button poc-board__button--primary"
-            onClick={handleSubmit}
-            disabled={!hasContent}
-          >
-            Submit
-          </button>
+          {showSubmit && (
+            <button
+              type="button"
+              className="board__button board__button--primary"
+              onClick={handleSubmit}
+              disabled={!hasContent || !onSubmit}
+            >
+              {submitLabel}
+            </button>
+          )}
         </div>
       </header>
 
-      <div className="poc-board__surface">
+      <div className="board__surface">
         <canvas
           ref={canvasRef}
-          className="poc-board__canvas"
+          className="board__canvas"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
         />
       </div>
-
-      {snapshot && (
-        <div className="poc-board__snapshot">
-          <img src={snapshot} alt="Captured handwriting snapshot" />
-          <p>PNG snapshot ready. This is what a backend submission would receive.</p>
-        </div>
-      )}
     </section>
   )
 }

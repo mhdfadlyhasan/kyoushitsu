@@ -43,8 +43,23 @@ export type Session = {
   ended_at: string | null
 }
 
+export type Note = {
+  id: number
+  session_id: number
+  teacher_id: number
+  body: string
+  created_at: string
+}
+
 export function token(): string | null {
   return localStorage.getItem(TOKEN_KEY)
+}
+
+export function sessionSocketUrl(sessionID: number): string | null {
+  const current = token()
+  if (!current) return null
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+  return `${protocol}//${window.location.host}/api/sessions/${sessionID}/ws?token=${encodeURIComponent(current)}`
 }
 
 export function storeToken(value: string) {

@@ -1,0 +1,154 @@
+.session {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: left;
+}
+
+.session__head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.session__back {
+  align-self: flex-start;
+  font: inherit;
+  font-size: 13px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.session__back:hover {
+  color: var(--text-h);
+}
+
+.session__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.session__title h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.session__status {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--code-bg);
+  color: var(--text);
+}
+
+.session__status--live {
+  background: rgba(46, 160, 67, 0.15);
+  color: #2ea043;
+}
+
+.session__composer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.session__composer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.session__composer-field textarea {
+  font: inherit;
+  resize: vertical;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.session__send {
+  align-self: flex-start;
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+.session__send:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.session__notes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.session__notes h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.session__note-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.session__note {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.session__note:last-child {
+  border-bottom: none;
+}
+
+.session__note-body {
+  color: var(--text-h);
+  white-space: pre-wrap;
+}
+
+.session__note-time {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.session__error {
+  color: #e5484d;
+  font-size: 14px;
+}
+
+.session__muted {
+  color: var(--text);
+  font-size: 14px;
+}

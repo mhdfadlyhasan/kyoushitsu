@@ -8,17 +8,19 @@ import (
 
 	"github.com/mhdfadlyhasan/study-companion/internal/auth"
 	"github.com/mhdfadlyhasan/study-companion/internal/store"
+	"github.com/mhdfadlyhasan/study-companion/internal/ws"
 )
 
 type handler struct {
 	store     *store.Store
 	jwtSecret string
+	hub       *ws.Hub
 }
 
 // New returns the root HTTP router. It wires up middleware and mounts all
 // feature routes. Feature routes are added incrementally as they are built.
 func New(st *store.Store, jwtSecret string) http.Handler {
-	h := &handler{store: st, jwtSecret: jwtSecret}
+	h := &handler{store: st, jwtSecret: jwtSecret, hub: ws.NewHub()}
 
 	r := chi.NewRouter()
 
@@ -34,6 +36,8 @@ func New(st *store.Store, jwtSecret string) http.Handler {
 
 	r.Route("/api", func(r chi.Router) {
 		r.Post("/auth/login", h.login)
+
+		r.Get("/sessions/{id}/ws", h.sessionWebSocket)
 
 		r.Group(func(r chi.Router) {
 			r.Use(auth.Authenticate(jwtSecret))
@@ -54,6 +58,8 @@ func New(st *store.Store, jwtSecret string) http.Handler {
 				r.Get("/{id}", h.getSession)
 				r.With(auth.RequireRole(auth.RoleTeacher)).Post("/{id}/start", h.startSession)
 				r.With(auth.RequireRole(auth.RoleTeacher)).Post("/{id}/end", h.endSession)
+				r.With(auth.RequireRole(auth.RoleTeacher)).Post("/{id}/notes", h.createNote)
+				r.With(auth.RequireRole(auth.RoleTeacher, auth.RoleStudent)).Get("/{id}/notes", h.listNotes)
 			})
 
 			r.Route("/admin", func(r chi.Router) {

@@ -109,20 +109,20 @@ Verify: transition tests by role; build/vet/lint.
 **Depends:** 4.
 
 Tasks:
-- [ ] Session-scoped WebSocket hub with token auth and role registration.
-- [ ] `notes` table + migration (`body` text).
-- [ ] `POST /api/sessions/:id/notes {body}` stores + broadcasts; `GET` lists.
-- [ ] Teacher board (pen, eraser, clear) — local only, never sent or stored.
-- [ ] Teacher note composer in the session screen.
-- [ ] Student session screen: fetch note history + subscribe to live notes.
+- [x] Session-scoped WebSocket hub with token auth and role registration.
+- [x] `notes` table + migration (`body` text).
+- [x] `POST /api/sessions/:id/notes {body}` stores + broadcasts; `GET` lists.
+- [x] Teacher board (pen, eraser, clear) — local only, never sent or stored.
+- [x] Teacher note composer in the session screen.
+- [x] Student session screen: fetch note history + subscribe to live notes.
 
 Acceptance:
-- [ ] Note is persisted; a late joiner receives history via `GET`.
-- [ ] Live students receive the note immediately over WebSocket.
-- [ ] Teacher board content is never transmitted or stored.
-- [ ] Empty note rejected.
-- [ ] Only the session's teacher can send notes.
-- [ ] Non-member cannot read notes.
+- [x] Note is persisted; a late joiner receives history via `GET`.
+- [x] Live students receive the note immediately over WebSocket.
+- [x] Teacher board content is never transmitted or stored.
+- [x] Empty note rejected.
+- [x] Only the session's teacher can send notes.
+- [x] Non-member cannot read notes.
 
 Verify: two browsers (teacher + student); reconnect and refetch; build/vet/lint.
 

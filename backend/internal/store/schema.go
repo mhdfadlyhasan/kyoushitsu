@@ -53,6 +53,18 @@ CREATE TABLE IF NOT EXISTS sessions (
 	`
 CREATE INDEX IF NOT EXISTS sessions_class_id_idx ON sessions (class_id);
 `,
+	`
+CREATE TABLE IF NOT EXISTS notes (
+	id         BIGSERIAL PRIMARY KEY,
+	session_id BIGINT      NOT NULL REFERENCES sessions (id) ON DELETE CASCADE,
+	teacher_id BIGINT      NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+	body       TEXT        NOT NULL,
+	created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+`,
+	`
+CREATE INDEX IF NOT EXISTS notes_session_id_idx ON notes (session_id);
+`,
 }
 
 // Migrate applies the database schema. It is safe to call on every boot.
